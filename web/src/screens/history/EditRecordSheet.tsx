@@ -22,6 +22,7 @@ import {
   isFillable,
   NOTES_MAX_LENGTH,
   typeCarbs,
+  typeSugar,
   withDate,
   withTime,
   type EntryForm,
@@ -124,7 +125,7 @@ function EditForm({
         aria-label={t().home.sugarField}
         placeholder={`0${t().decimal}0`}
         value={form.sugar}
-        onChange={(e) => update({ sugar: numeric(e.target.value) })}
+        onChange={(e) => setForm((f) => typeSugar(f, numeric(e.target.value)))}
       />
 
       <div className="mt-3.5 flex gap-[9px]">

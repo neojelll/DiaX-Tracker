@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CARB_DISPLAY } from '@/diary/carbs'
 import { newEntry, type SavedEntry } from '@/diary/types'
-import { editedEntry, fromEntry } from '@/screens/home/entryForm'
+import { editedEntry, fromEntry, typeSugar } from '@/screens/home/entryForm'
 import {
   byDay,
   dayLabel,
@@ -95,7 +95,8 @@ describe('editing an entry', () => {
   })
 
   it('a retyped sugar becomes a finger check', () => {
-    const form = { ...fromEntry(entry, DEFAULT_CARB_DISPLAY), sugar: '7', pinnedAt: '2026-11-15T07:30:00' }
+    const typed = typeSugar(fromEntry(entry, DEFAULT_CARB_DISPLAY), '7')
+    const form = { ...typed, pinnedAt: '2026-11-15T07:30:00' }
     expect(editedEntry(entry, form, DEFAULT_CARB_DISPLAY)).toMatchObject({
       id: 5,
       bloodSugar: 7,

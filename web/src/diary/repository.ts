@@ -2,9 +2,12 @@ import { db as defaultDb, type DiaryDatabase } from '@/diary/db'
 import { normalizeSettings, type Settings } from '@/diary/settings'
 import { plusDays, type LocalDate, type LocalDateTime } from '@/diary/time'
 import type { DiaryEntry, MealPreset, SavedEntry, SavedPreset } from '@/diary/types'
+import type { NightscoutConfig } from '@/nightscout/client'
 
 const SETTINGS_KEY = 'settings'
 const LAST_BACKUP_KEY = 'lastBackup'
+// Apart from settings on purpose: settings ride in the diary archive, a credential must not.
+const NIGHTSCOUT_KEY = 'nightscout'
 
 /**
  * Everything the screens read and write, over one database. Reads return plain arrays; a screen
@@ -156,7 +159,26 @@ export function diaryRepository(db: DiaryDatabase = defaultDb) {
         await db.values.put({ key: SETTINGS_KEY, value: next })
         return next
       }),
+
+    // ---- Nightscout ----
+
+    /** The connected Nightscout site, null until one is set up (or once disconnected). */
+    getNightscout: async (): Promise<NightscoutConfig | null> =>
+      normalizeNightscout((await db.values.get(NIGHTSCOUT_KEY))?.value),
+
+    /** Saves the site, or (null) disconnects it. */
+    saveNightscout: async (config: NightscoutConfig | null): Promise<void> => {
+      if (config) await db.values.put({ key: NIGHTSCOUT_KEY, value: config })
+      else await db.values.delete(NIGHTSCOUT_KEY)
+    },
   }
+}
+
+/** A stored Nightscout config, made safe: a broken row reads as "not connected". */
+function normalizeNightscout(stored: unknown): NightscoutConfig | null {
+  const s = stored as Partial<NightscoutConfig> | undefined
+  if (!s || typeof s.url !== 'string' || s.url === '') return null
+  return { url: s.url, token: typeof s.token === 'string' && s.token !== '' ? s.token : null }
 }
 
 export type DiaryRepository = ReturnType<typeof diaryRepository>
