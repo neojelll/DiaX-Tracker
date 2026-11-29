@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0](https://github.com/neojelll/DiaX-Tracker/compare/web-v0.1.0...web-v0.2.0) (2026-11-29)
+
+
+### Features
+
+* **web:** add meal photos ([#280](https://github.com/neojelll/DiaX-Tracker/issues/280)) ([e138c6c](https://github.com/neojelll/DiaX-Tracker/commit/e138c6c3f2895f2780bf6a243d4fe8901a9512e6))
+* **web:** fill the sugar field from Nightscout ([#287](https://github.com/neojelll/DiaX-Tracker/issues/287)) ([7b3304c](https://github.com/neojelll/DiaX-Tracker/commit/7b3304c62d4b0153d3f5b0ff3c7b295af9ac014c))
+* **web:** show the live sensor sugar on the home tile ([#288](https://github.com/neojelll/DiaX-Tracker/issues/288)) ([cf35583](https://github.com/neojelll/DiaX-Tracker/commit/cf35583f50897bb25d86edfda4107b7499b66af2))
+
+
+### Bug Fixes
+
+* **web:** make Nightscout reads resilient to flaky hosting ([#289](https://github.com/neojelll/DiaX-Tracker/issues/289)) ([129fa46](https://github.com/neojelll/DiaX-Tracker/commit/129fa46cc2814bcecfcaad29661becede572e3ac))
+
 ## 0.1.0 (2026-11-16)
 
 
