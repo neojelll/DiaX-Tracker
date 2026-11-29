@@ -3,18 +3,21 @@ import { Icon } from '@/components/icons'
 import { activeGoalGrams, carbGoalProgress, carbGoalReached } from '@/diary/carbGoal'
 import { carbsGramsOn, formatCarbs } from '@/diary/carbs'
 import { insulinOn } from '@/diary/insulin'
+import { useNightscout } from '@/diary/hooks'
 import type { Settings } from '@/diary/settings'
 import { dayOf, minutesBetween, type LocalDateTime } from '@/diary/time'
 import type { SavedEntry } from '@/diary/types'
 import { decimal, oneDecimal } from '@/lib/format'
+import { readingAgeMinutes, trendArrow } from '@/nightscout/client'
+import { useSensorSugar } from '@/nightscout/useSensorSugar'
 import { FRESH_MINUTES, sugarAge } from '@/screens/home/sugarAge'
 import { t } from '@/i18n'
 import { carbUnit } from '@/lib/format'
 
 /**
- * Today at a glance, above the form: the last sugar on ink - the screen's one dark accent - then
- * carbs and insulin on white. (Android's DaySummaryCard; the sugar is the last one logged, as
- * there's no sensor yet.)
+ * Today at a glance, above the form: the sugar tile on ink - the screen's one dark accent - then
+ * carbs and insulin on white. (Android's DaySummaryCard.) With Nightscout connected the tile shows
+ * the live sensor reading; without it, the last logged sugar.
  */
 export function DaySummary({
   entries,
@@ -38,9 +41,25 @@ export function DaySummary({
 function SugarTile({ entries, now }: { entries: SavedEntry[]; now: LocalDateTime }) {
   // By the minute: [now] is the current minute, and a record saved during it is not in the future.
   const last = entries.find((e) => e.bloodSugar != null && e.createdAt.slice(0, 16) <= now.slice(0, 16))
-  const minutes = last ? minutesBetween(last.createdAt, now) : Infinity
-  const age = last ? sugarAge(minutes) : null
+  const sensor = useSensorSugar(useNightscout() ?? null)
+
+  // The sensor reading wins once it came through; before that (or on a dead site) the last logged
+  // sugar stands in. A failed poll keeps the previous reading, marked stale by its age.
+  const minutes = sensor.reading
+    ? readingAgeMinutes(sensor.reading.at)
+    : last
+      ? minutesBetween(last.createdAt, now)
+      : Infinity
+  const age = sugarAge(minutes)
   const fresh = minutes <= FRESH_MINUTES
+  const arrow = sensor.reading ? trendArrow(sensor.reading.direction) : ''
+  const value = !age
+    ? '—'
+    : sensor.reading
+      ? `${oneDecimal(sensor.reading.valueMmol)}${arrow ? ` ${arrow}` : ''}`
+      : last
+        ? oneDecimal(last.bloodSugar!)
+        : '—'
   return (
     <section aria-label={t().summary.sugar} className="rounded-panel bg-ink px-3 py-[11px]">
       <p className="flex items-center gap-[5px] text-[11px] leading-[14px] text-text-on-dark">
@@ -50,7 +69,7 @@ function SugarTile({ entries, now }: { entries: SavedEntry[]; now: LocalDateTime
       <p
         className={`mt-[5px] text-[26px] leading-[26px] font-medium tracking-[-0.02em] tabular-nums ${fresh ? 'text-surface' : 'text-placeholder'}`}
       >
-        {age && last ? oneDecimal(last.bloodSugar!) : '—'}
+        {value}
       </p>
       <p className="mt-[5px] truncate text-[10.5px] leading-[14px] text-text-on-dark">
         {age ?? t().summary.noData}
