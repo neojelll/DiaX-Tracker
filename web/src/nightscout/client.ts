@@ -70,21 +70,32 @@ interface RawEntry {
   direction?: string
 }
 
+/** Small free-tier hosts (Railway, Fly, Heroku) cold-start and rate-limit: one retry smooths it. */
+const RETRY_DELAY_MS = 800
+
 /**
  * The latest sensor reading of the site. `GET /api/v1/entries.json?count=1` returns mg/dL and a
  * millisecond timestamp; entries.json is the v1 endpoint every Nightscout-compatible host serves.
+ * Responses are never cached (a cached SGV looks fresh but is minutes old), and a network or 5xx
+ * failure is retried once - those are transient by nature, 4xx is not (it means the config is wrong).
  */
 export async function latestReading(
   config: NightscoutConfig,
   fetchFn: typeof fetch = fetch,
 ): Promise<SensorReading> {
   const token = config.token ? `&token=${encodeURIComponent(config.token)}` : ''
-  let response: Response
-  try {
-    response = await fetchFn(`${config.url}/api/v1/entries.json?count=1${token}`)
-  } catch {
-    throw new NightscoutError('network')
+  const url = `${config.url}/api/v1/entries.json?count=1${token}`
+  let response: Response | null = null
+  for (let attempt = 0; attempt <= 1; attempt++) {
+    try {
+      response = await fetchFn(url, { cache: 'no-store' })
+    } catch {
+      response = null
+    }
+    if (response && (response.ok || (response.status >= 400 && response.status < 500))) break
+    if (attempt === 0) await new Promise((r) => setTimeout(r, RETRY_DELAY_MS))
   }
+  if (!response) throw new NightscoutError('network')
   if (response.status === 401 || response.status === 403) throw new NightscoutError('auth')
   if (!response.ok) throw new NightscoutError('http', response.status)
 

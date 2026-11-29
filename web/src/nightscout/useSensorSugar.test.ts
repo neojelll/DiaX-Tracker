@@ -56,6 +56,8 @@ describe('useSensorSugar', () => {
     ok = false
     await act(async () => {
       await vi.advanceTimersByTimeAsync(SENSOR_POLL_MS)
+      // The failing poll retries once after a short delay - let that timer run too.
+      await vi.advanceTimersByTimeAsync(1000)
     })
     expect(result.current.failed).toBe(true)
     // The previous reading stays - the tile greys it out by age instead of going blank.

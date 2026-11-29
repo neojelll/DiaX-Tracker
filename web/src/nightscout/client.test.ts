@@ -109,3 +109,47 @@ describe('nightscoutHost', () => {
     expect(nightscoutHost('https://mysite.example.com/ns')).toBe('mysite.example.com/ns')
   })
 })
+
+describe('latestReading retries', () => {
+  it('a transient failure is retried once and recovers', async () => {
+    let calls = 0
+    const fetchFn = (() => {
+      calls++
+      return calls === 1
+        ? Promise.reject(new TypeError('cold start'))
+        : Promise.resolve(jsonResponse([{ sgv: 108, date: 1 }]))
+    }) as unknown as typeof fetch
+    const reading = await latestReading(CONFIG, fetchFn)
+    expect(reading.valueMmol).toBe(6)
+    expect(calls).toBe(2)
+  })
+
+  it('a 5xx is retried once, a 4xx is not', async () => {
+    let calls500 = 0
+    const fetch500 = (() => {
+      calls500++
+      return Promise.resolve(jsonResponse({}, 500))
+    }) as unknown as typeof fetch
+    await latestReading(CONFIG, fetch500).catch(() => {})
+    expect(calls500).toBe(2)
+
+    let calls401 = 0
+    const fetch401 = (() => {
+      calls401++
+      return Promise.resolve(jsonResponse({}, 401))
+    }) as unknown as typeof fetch
+    const error = await latestReading(CONFIG, fetch401).catch((e) => e)
+    expect((error as NightscoutError).kind).toBe('auth')
+    expect(calls401).toBe(1)
+  })
+
+  it('asks for an uncached response', async () => {
+    let init: RequestInit | undefined
+    const fetchFn = ((_url: string, i?: RequestInit) => {
+      init = i
+      return Promise.resolve(jsonResponse([{ sgv: 90, date: 1 }]))
+    }) as unknown as typeof fetch
+    await latestReading(CONFIG, fetchFn)
+    expect(init?.cache).toBe('no-store')
+  })
+})
