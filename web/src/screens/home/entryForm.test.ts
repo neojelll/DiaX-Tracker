@@ -3,17 +3,22 @@ import { DEFAULT_CARB_DISPLAY } from '@/diary/carbs'
 import {
   applyPreset,
   cleared,
+  editedEntry,
   EMPTY_FORM,
+  fillSugar,
+  fromEntry,
   greeting,
   isDirty,
   isFillable,
   shownAt,
   toEntry,
   typeCarbs,
+  typeSugar,
   withDate,
   withTime,
 } from '@/screens/home/entryForm'
 import { sugarAge } from '@/screens/home/sugarAge'
+import type { SavedEntry } from '@/diary/types'
 
 const NOW = '2026-11-15T09:41:00'
 const OATS = {
@@ -90,5 +95,26 @@ describe('sugarAge', () => {
     expect(sugarAge(150)).toBe('2 ч назад')
     expect(sugarAge(2 * 24 * 60 + 5)).toBe('2 дн. назад')
     expect(sugarAge(3 * 24 * 60 + 1)).toBeNull()
+  })
+})
+
+describe('sensor sugar', () => {
+  it('typed sugar is MANUAL, the sensor fill is SENSOR', () => {
+    expect(typeSugar(EMPTY_FORM, '6').sugarSource).toBe('MANUAL')
+    const filled = fillSugar(EMPTY_FORM, 6.4)
+    expect(filled.sugar).toBe('6,4')
+    expect(filled.sugarSource).toBe('SENSOR')
+    expect(toEntry(filled, NOW, DEFAULT_CARB_DISPLAY).sugarSource).toBe('SENSOR')
+  })
+
+  it('typing over the sensor fill switches the source back to MANUAL', () => {
+    const filled = fillSugar(EMPTY_FORM, 6.4)
+    expect(typeSugar(filled, '7').sugarSource).toBe('MANUAL')
+  })
+
+  it('editing keeps the source while the sugar text is untouched', () => {
+    const entry = { ...toEntry(fillSugar(EMPTY_FORM, 6.4), NOW, DEFAULT_CARB_DISPLAY), id: 5 } as SavedEntry
+    const form = fromEntry(entry, DEFAULT_CARB_DISPLAY)
+    expect(editedEntry(entry, form, DEFAULT_CARB_DISPLAY).sugarSource).toBe('SENSOR')
   })
 })

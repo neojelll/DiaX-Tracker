@@ -49,6 +49,8 @@ export const ICON_PATHS = {
   alert: 'M12 7v6M12 17h.01',
   trash: 'M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6',
   trend: 'M3.5 17.5 9 11l3.5 3.5L20.5 6M15.5 6h5v5',
+  activity:
+    'M22 12h-2.5a2 2 0 0 0-1.9 1.4l-2.4 8.4a.25.25 0 0 1-.47 0L9.2 2.2a.25.25 0 0 0-.47 0l-2.3 7.4A2 2 0 0 1 4.5 12H2',
 } as const
 
 export type IconName = keyof typeof ICON_PATHS

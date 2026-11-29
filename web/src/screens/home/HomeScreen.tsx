@@ -1,20 +1,23 @@
 import { useState } from 'react'
 import { DateSheet, TimeSheet } from '@/components/DateTimeSheets'
 import { Icon, InsulinIcon, type InsulinKind } from '@/components/icons'
-import { useEntries, usePresets, useSettings } from '@/diary/hooks'
+import { CircleButton } from '@/components/ui/button'
+import { useEntries, useNightscout, usePresets, useSettings } from '@/diary/hooks'
 import { diary } from '@/diary/repository'
 import { dayOf, nowLocal } from '@/diary/time'
-import { hhmm, moment, shortDate } from '@/lib/format'
+import { fixedOne, hhmm, moment, shortDate } from '@/lib/format'
 import { numeric } from '@/lib/numeric'
 import { useToast } from '@/lib/toast'
 import { useNow } from '@/lib/useNow'
 import { cn } from '@/lib/utils'
+import { latestReading, nightscoutErrorText, readingAgeMinutes, trendArrow } from '@/nightscout/client'
 import { BackupReminder } from '@/screens/home/BackupReminder'
 import { DaySummary } from '@/screens/home/DaySummary'
 import {
   applyPreset,
   cleared,
   EMPTY_FORM,
+  fillSugar,
   formStore,
   greeting,
   isDirty,
@@ -22,11 +25,13 @@ import {
   shownAt,
   toEntry,
   typeCarbs,
+  typeSugar,
   withDate,
   withTime,
   type EntryForm,
 } from '@/screens/home/entryForm'
 import { DetailsRow, FoodRow } from '@/screens/home/FormRows'
+import { sugarAge } from '@/screens/home/sugarAge'
 import { PresetEditSheet } from '@/screens/food/PresetSheets'
 import { useT } from '@/i18n'
 
@@ -45,10 +50,31 @@ export function HomeScreen() {
   const t = useT()
   const [picker, setPicker] = useState<'date' | 'time' | null>(null)
   const [newPreset, setNewPreset] = useState(false)
+  const nightscout = useNightscout()
+  const [filling, setFilling] = useState(false)
 
   const display = settings.carbDisplay
   const at = shownAt(form, now)
   const update = (change: Partial<EntryForm>) => setForm((f) => ({ ...f, ...change }))
+
+  /** The sensor fill: latest Nightscout entry into the sugar field, marked as SENSOR on save. */
+  const fillFromSensor = async () => {
+    if (!nightscout || filling) return
+    setFilling(true)
+    try {
+      const reading = await latestReading(nightscout)
+      setForm((f) => fillSugar(f, reading.valueMmol))
+      const arrow = trendArrow(reading.direction)
+      const age = sugarAge(readingAgeMinutes(reading.at))
+      toast.show(t.home.sugarFilled(`${fixedOne(reading.valueMmol)}${arrow ? ` ${arrow}` : ''}`), {
+        sub: age ?? undefined,
+      })
+    } catch (e) {
+      toast.show(nightscoutErrorText(e), { kind: 'error' })
+    } finally {
+      setFilling(false)
+    }
+  }
   // "Сейчас" in the pickers only once something was picked - while following the clock it would do nothing.
   const backToNow = form.pinnedAt ? () => (update({ pinnedAt: null }), setPicker(null)) : undefined
 
@@ -97,17 +123,30 @@ export function HomeScreen() {
             onTime={() => setPicker('time')}
           />
         </div>
-        <label className="mt-0.5 flex items-baseline gap-1">
-          <input
-            inputMode="decimal"
-            aria-label={t.home.sugarField}
-            placeholder={`0${t.decimal}0`}
-            value={form.sugar}
-            onChange={(e) => update({ sugar: numeric(e.target.value) })}
-            className="w-[84px] bg-transparent text-display-sugar tabular-nums caret-ink/55 outline-none placeholder:text-placeholder"
-          />
-          <span className="text-label text-text-label">{t.units.mmol}</span>
-        </label>
+        <div className="mt-0.5 flex items-center gap-2">
+          <label className="flex min-w-0 flex-1 items-baseline gap-1">
+            <input
+              inputMode="decimal"
+              aria-label={t.home.sugarField}
+              placeholder={`0${t.decimal}0`}
+              value={form.sugar}
+              onChange={(e) => setForm((f) => typeSugar(f, numeric(e.target.value)))}
+              className="w-[84px] bg-transparent text-display-sugar tabular-nums caret-ink/55 outline-none placeholder:text-placeholder"
+            />
+            <span className="text-label text-text-label">{t.units.mmol}</span>
+          </label>
+          {/* Shown once a Nightscout site is connected in Settings. */}
+          {nightscout && (
+            <CircleButton
+              size={36}
+              aria-label={t.home.fillSugar}
+              disabled={filling}
+              onClick={() => void fillFromSensor()}
+            >
+              <Icon name="activity" size={16} strokeWidth={2} className={cn(filling && 'animate-pulse')} />
+            </CircleButton>
+          )}
+        </div>
 
         <hr className="my-2.5 border-divider" />
 

@@ -18,6 +18,7 @@ import { carbUnit, decimal, fixedOne } from '@/lib/format'
 import { numeric } from '@/lib/numeric'
 import { cn } from '@/lib/utils'
 import { DataCard } from '@/screens/settings/DataCard'
+import { NightscoutCard } from '@/screens/settings/NightscoutCard'
 
 // The bounds can't cross: the range keeps at least this much between them.
 const MIN_RANGE_GAP = 0.5
@@ -51,6 +52,7 @@ export function SettingsScreen({ kitLink }: { kitLink?: ReactNode }) {
           </>
         )}
         <DataCard />
+        <NightscoutCard />
         {kitLink}
       </div>
     </section>

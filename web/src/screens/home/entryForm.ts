@@ -1,6 +1,13 @@
 import { formatCarbs, parseCarbs, parseNumber, type CarbDisplay } from '@/diary/carbs'
 import type { LocalDate, LocalDateTime } from '@/diary/time'
-import { newEntry, type DiaryEntry, type Product, type SavedEntry, type SavedPreset } from '@/diary/types'
+import {
+  newEntry,
+  type DiaryEntry,
+  type Product,
+  type SavedEntry,
+  type SavedPreset,
+  type SugarSource,
+} from '@/diary/types'
 import { t } from '@/i18n'
 import { decimal } from '@/lib/format'
 import { createStore } from '@/lib/store'
@@ -16,6 +23,8 @@ export interface EntryForm {
   /** The moment picked for the entry; null - the form follows the clock. */
   pinnedAt: LocalDateTime | null
   sugar: string
+  /** Where [sugar] came from: typed by hand or filled from the sensor (Nightscout). */
+  sugarSource: SugarSource | null
   shortInsulin: string
   longInsulin: string
   /** Carbohydrates in the display unit (XE or grams). */
@@ -34,6 +43,7 @@ export interface EntryForm {
 export const EMPTY_FORM: EntryForm = {
   pinnedAt: null,
   sugar: '',
+  sugarSource: null,
   shortInsulin: '',
   longInsulin: '',
   carbs: '',
@@ -99,16 +109,26 @@ export function typeCarbs(f: EntryForm, text: string): EntryForm {
   return { ...f, carbs: text, presetId: null, mealLabel: null, products: [] }
 }
 
+/** Sugar typed by hand is a finger check; the sensor fill (Nightscout) marks itself. */
+export function typeSugar(f: EntryForm, text: string): EntryForm {
+  return { ...f, sugar: text, sugarSource: 'MANUAL' }
+}
+
+/** The sensor fill: the value is the sensor's, so the entry is marked SENSOR. */
+export function fillSugar(f: EntryForm, valueMmol: number): EntryForm {
+  return { ...f, sugar: decimal(String(valueMmol)), sugarSource: 'SENSOR' }
+}
+
 export function presetGrams(preset: { products: Product[] }): number {
   return preset.products.reduce((sum, p) => sum + p.carbsGrams, 0)
 }
 
-/** The form as a diary entry at [createdAt]. Typed sugar is a finger check - there's no sensor yet. */
+/** The form as a diary entry at [createdAt]. Typed sugar is a finger check, a filled one keeps SENSOR. */
 export function toEntry(f: EntryForm, createdAt: LocalDateTime, display: CarbDisplay): DiaryEntry {
   const sugar = parseNumber(f.sugar)
   return newEntry(createdAt, {
     bloodSugar: sugar,
-    sugarSource: sugar == null ? null : 'MANUAL',
+    sugarSource: sugar == null ? null : (f.sugarSource ?? 'MANUAL'),
     carbsGrams: parseCarbs(f.carbs, display),
     mealLabel: f.mealLabel,
     products: f.products,
@@ -126,6 +146,7 @@ export function fromEntry(entry: SavedEntry, display: CarbDisplay): EntryForm {
     ...EMPTY_FORM,
     pinnedAt: entry.createdAt,
     sugar: typed(entry.bloodSugar),
+    sugarSource: entry.sugarSource,
     shortInsulin: typed(entry.shortInsulinDose),
     longInsulin: typed(entry.longInsulinDose),
     carbs: entry.carbsGrams == null ? '' : decimal(formatCarbs(entry.carbsGrams, display)),
