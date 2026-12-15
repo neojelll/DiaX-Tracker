@@ -16,6 +16,19 @@ describe('FoodScreen', () => {
     await Promise.all([db.entries.clear(), db.presets.clear(), db.values.clear()])
   })
 
+  it('the portion calculator turns label carbs into grams of product', async () => {
+    wrap(<FoodScreen />)
+    await userEvent.click(screen.getByRole('button', { name: /Калькулятор порции/ }))
+    const sheet = screen.getByRole('dialog', { name: 'Калькулятор порции' })
+    await userEvent.type(within(sheet).getByLabelText('Углеводы в 100 г, г'), '63')
+    await userEvent.type(within(sheet).getByLabelText('Хочу съесть, ХЕ'), '1')
+    // 10 g of carbs at 63 g per 100 g, with the equivalent in grams beside the field.
+    expect(within(sheet).getByText('≈ 10 г')).toBeInTheDocument()
+    expect(within(sheet).getByText('Нужно продукта').nextSibling).toHaveTextContent('16 г')
+    // The rounding is shown, not hidden: 15.9 g exact.
+    expect(within(sheet).getByText('точно: 15,9 г')).toBeInTheDocument()
+  })
+
   it('creates a preset with its products', async () => {
     wrap(<FoodScreen />)
     expect(await screen.findByText('0 пресетов')).toBeInTheDocument()
