@@ -254,6 +254,9 @@ export const en: Messages = {
     nightscoutErrorNetwork: "Couldn't reach the site",
     nightscoutErrorEmpty: 'The site has no sensor data yet',
     nightscoutErrorBadData: "The site's answer made no sense — is this really Nightscout?",
+    copyVersion: 'Copy the version',
+    versionCopied: 'Copied',
+    reportBug: 'Report a bug',
     kit: 'Components (dev)',
   },
 }
