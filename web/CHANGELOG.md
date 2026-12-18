@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/neojelll/DiaX-Tracker/compare/web-v0.2.0...web-v0.3.0) (2026-12-18)
+
+
+### Features
+
+* **web:** add a portion calculator to the food tab ([#297](https://github.com/neojelll/DiaX-Tracker/issues/297)) ([19bb0a1](https://github.com/neojelll/DiaX-Tracker/commit/19bb0a14f060c24bf496865a66cd4231058e350e))
+* **web:** show the app version in Settings ([#299](https://github.com/neojelll/DiaX-Tracker/issues/299)) ([28b9532](https://github.com/neojelll/DiaX-Tracker/commit/28b9532d5e88c89525f457bcebf6659fbb799ec2))
+
 ## [0.2.0](https://github.com/neojelll/DiaX-Tracker/compare/web-v0.1.0...web-v0.2.0) (2026-11-29)
 
 
