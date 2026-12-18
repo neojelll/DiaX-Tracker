@@ -161,6 +161,16 @@ export const en: Messages = {
     updated: 'Meal preset updated',
     deleted: 'Meal preset deleted',
   },
+  calculator: {
+    title: 'Portion calculator',
+    hint: 'How much of a product to eat, in grams',
+    per100: 'Carbs per 100 g, g',
+    want: (unit) => `I want to eat, ${unit}`,
+    over100: "100 g of a product can't hold more than 100 g of carbs",
+    result: 'Product needed',
+    exact: (v) => `exactly: ${v}`,
+    equivalent: (v) => `≈ ${v}`,
+  },
   backupReminder: {
     never: 'No archive saved yet',
     days: (n) => `No archive for ${n} ${n === 1 ? 'day' : 'days'}`,
@@ -244,6 +254,9 @@ export const en: Messages = {
     nightscoutErrorNetwork: "Couldn't reach the site",
     nightscoutErrorEmpty: 'The site has no sensor data yet',
     nightscoutErrorBadData: "The site's answer made no sense — is this really Nightscout?",
+    copyVersion: 'Copy the version',
+    versionCopied: 'Copied',
+    reportBug: 'Report a bug',
     kit: 'Components (dev)',
   },
 }

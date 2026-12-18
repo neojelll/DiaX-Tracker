@@ -17,6 +17,7 @@ import { LANGS, setLang, t, useLang, type Lang } from '@/i18n'
 import { carbUnit, decimal, fixedOne } from '@/lib/format'
 import { numeric } from '@/lib/numeric'
 import { cn } from '@/lib/utils'
+import { BUG_REPORT_URL, VERSION_LABEL } from '@/lib/version'
 import { DataCard } from '@/screens/settings/DataCard'
 import { NightscoutCard } from '@/screens/settings/NightscoutCard'
 
@@ -55,7 +56,45 @@ export function SettingsScreen({ kitLink }: { kitLink?: ReactNode }) {
         <NightscoutCard />
         {kitLink}
       </div>
+      <VersionFooter />
     </section>
+  )
+}
+
+/**
+ * The quiet line at the very bottom: which build is running (tap to copy it - the bug template
+ * asks for the version) and a way to report a bug. No card: there's nothing to set here.
+ */
+function VersionFooter() {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(VERSION_LABEL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // Clipboard can be blocked (permissions, an old browser) - the version stays readable anyway.
+    }
+  }
+  return (
+    <footer className="px-2 pt-5 pb-1 text-center">
+      <button
+        type="button"
+        aria-label={t().settings.copyVersion}
+        onClick={copy}
+        className="text-hint text-text-tertiary transition-colors active:text-text-secondary"
+      >
+        {copied ? t().settings.versionCopied : VERSION_LABEL}
+      </button>
+      <a
+        href={BUG_REPORT_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="mx-auto mt-1.5 block w-fit text-hint text-text-secondary underline decoration-divider underline-offset-[3px] transition-colors active:text-ink"
+      >
+        {t().settings.reportBug}
+      </a>
+    </footer>
   )
 }
 

@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { version } from '../../../package.json'
 import { App } from '@/app/App'
 import { db } from '@/diary/db'
 import { diary } from '@/diary/repository'
@@ -46,6 +47,18 @@ describe('SettingsScreen', () => {
     expect(screen.getByLabelText('Цель, ХЕ')).toHaveValue('12,5')
     await waitFor(async () =>
       expect((await diary.getSettings()).carbGoal).toEqual({ enabled: true, grams: 125 }),
+    )
+  })
+
+  it('shows the running version and a link to report a bug', async () => {
+    render(<App />)
+    // The tests build the release channel, with no commit hash.
+    expect(await screen.findByRole('button', { name: 'Скопировать версию' })).toHaveTextContent(
+      `DiaX ${version}`,
+    )
+    expect(screen.getByRole('link', { name: 'Сообщить об ошибке' })).toHaveAttribute(
+      'href',
+      'https://github.com/neojelll/DiaX-Tracker/issues/new?template=bug_report.md',
     )
   })
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carbsGramsOn, formatCarbs, formatXe, parseCarbs, parseXeToGrams } from '@/diary/carbs'
+import { carbsGramsOn, formatCarbs, formatXe, parseCarbs, parseXeToGrams, portionGrams } from '@/diary/carbs'
 import { newEntry } from '@/diary/types'
 
 describe('XE and grams', () => {
@@ -41,6 +41,24 @@ describe('XE and grams', () => {
     expect(formatCarbs(36, { unit: 'XE', gramsPerXe: 10 })).toBe('3.6')
     expect(formatCarbs(36, { unit: 'XE', gramsPerXe: 12 })).toBe('3')
     expect(parseCarbs('3', { unit: 'XE', gramsPerXe: 12 })).toBeCloseTo(36)
+  })
+})
+
+describe('portionGrams', () => {
+  it('scales the carbs on the label to the portion wanted', () => {
+    // Crispbread, 63 g per 100 g: 1 XE (10 g) is ~16 g of it.
+    expect(portionGrams(63, 10)).toBeCloseTo(15.9, 1)
+    expect(portionGrams(63, 25)).toBeCloseTo(39.7, 1)
+    // Pure sugar: grams of product are grams of carbs.
+    expect(portionGrams(100, 12)).toBeCloseTo(12)
+  })
+
+  it('has no answer for a carb-free product or nonsense input', () => {
+    expect(portionGrams(0, 10)).toBeNull()
+    expect(portionGrams(-5, 10)).toBeNull()
+    expect(portionGrams(110, 10)).toBeNull()
+    expect(portionGrams(63, 0)).toBeNull()
+    expect(portionGrams(63, -1)).toBeNull()
   })
 })
 
