@@ -6,6 +6,7 @@ import { usePresets, useSettings } from '@/diary/hooks'
 import type { SavedPreset } from '@/diary/types'
 import { decimal } from '@/lib/format'
 import { applyPreset, formStore, presetGrams } from '@/screens/home/entryForm'
+import { PortionCalculatorSheet } from '@/screens/food/PortionCalculator'
 import { PresetDetailSheet, PresetEditSheet } from '@/screens/food/PresetSheets'
 import { presetsCount } from '@/screens/food/presets'
 import { t } from '@/i18n'
@@ -14,14 +15,16 @@ import { carbUnit } from '@/lib/format'
 const PREVIEW_PRODUCTS = 3
 
 /**
- * The Питание tab: the presets as a grid of cards, a preset's sheet with "Выбрать для записи", and
- * the editor. Picking fills the home form and opens the home tab.
+ * The Питание tab: the portion calculator on top, then the presets as a grid of cards, a preset's
+ * sheet with "Выбрать для записи", and the editor. Picking fills the home form and opens the home
+ * tab.
  */
 export function FoodScreen() {
   const presets = usePresets()
   const { carbDisplay: display } = useSettings()
   const [detailId, setDetailId] = useState<number | null>(null)
   const [editing, setEditing] = useState<{ preset: SavedPreset | null } | null>(null)
+  const [calculating, setCalculating] = useState(false)
   const detail = presets.find((p) => p.id === detailId) ?? null
 
   const pick = (preset: SavedPreset) => {
@@ -36,6 +39,21 @@ export function FoodScreen() {
         <h1 className="text-screen-title">{t().food.title}</h1>
         <p className="mt-[5px] text-label text-text-label">{presetsCount(presets.length)}</p>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setCalculating(true)}
+        className="mt-2.5 flex w-full items-center gap-2.5 rounded-record bg-surface p-3.5 text-left shadow-soft active:bg-tile/50"
+      >
+        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-tile text-ink">
+          <Icon name="calculator" size={16} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-body">{t().calculator.title}</span>
+          <span className="mt-px block text-hint text-text-tertiary">{t().calculator.hint}</span>
+        </span>
+        <Icon name="chevronRight" size={14} strokeWidth={2.2} className="shrink-0 text-text-tertiary" />
+      </button>
 
       <ul className="mt-2.5 grid grid-cols-2 gap-2.5">
         {presets.map((p) => (
@@ -81,6 +99,7 @@ export function FoodScreen() {
         display={display}
         onClose={() => setEditing(null)}
       />
+      <PortionCalculatorSheet open={calculating} display={display} onClose={() => setCalculating(false)} />
     </section>
   )
 }

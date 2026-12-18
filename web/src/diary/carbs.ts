@@ -35,6 +35,16 @@ export function parseXeToGrams(text: string, gramsPerXe = DEFAULT_GRAMS_PER_XE):
   return xe == null ? null : xeToGrams(xe, gramsPerXe)
 }
 
+/**
+ * Grams of a product that give [wantGrams] of carbohydrates, when 100 g of it hold [per100g] -
+ * the bread-unit question "63 g per 100 g, how much for 1 XE?". null when it can't be answered:
+ * a product can't be over 100% carbohydrate, and a carbohydrate-free one gives nothing.
+ */
+export function portionGrams(per100g: number, wantGrams: number): number | null {
+  if (per100g <= 0 || per100g > 100 || wantGrams <= 0) return null
+  return (wantGrams / per100g) * 100
+}
+
 /** The unit carbohydrates are shown and typed in. Storage is always grams. */
 export type CarbUnit = 'XE' | 'GRAMS'
 
