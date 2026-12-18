@@ -62,6 +62,10 @@ jobs:
 
       - name: Build dev from main
         working-directory: web
+        env:
+          # Shown in Settings as "DiaX Dev <version> · <hash>" - dev follows main, where the
+          # version lags behind the code, so the commit says what this build really is.
+          VITE_COMMIT_SHA: ${{ github.sha }}
         run: |
           pnpm install --frozen-lockfile
           pnpm build:dev

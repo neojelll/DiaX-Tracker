@@ -254,6 +254,9 @@ export const ru = {
     nightscoutErrorNetwork: 'Не удалось связаться с сайтом',
     nightscoutErrorEmpty: 'На сайте пока нет данных сенсора',
     nightscoutErrorBadData: 'Сайт ответил что-то не то — это точно Nightscout?',
+    copyVersion: 'Скопировать версию',
+    versionCopied: 'Скопировано',
+    reportBug: 'Сообщить об ошибке',
     kit: 'Компоненты (dev)',
   },
 }
