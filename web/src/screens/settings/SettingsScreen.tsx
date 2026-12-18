@@ -77,7 +77,7 @@ function VersionFooter() {
     }
   }
   return (
-    <footer className="px-2 pb-1 pt-5 text-center">
+    <footer className="px-2 pt-5 pb-1 text-center">
       <button
         type="button"
         aria-label={t().settings.copyVersion}

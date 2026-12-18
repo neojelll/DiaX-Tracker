@@ -15,5 +15,4 @@ const COMMIT = (import.meta.env.VITE_COMMIT_SHA ?? '').slice(0, 7)
 export const VERSION_LABEL = `${APP_NAME} ${version}${COMMIT ? ` · ${COMMIT}` : ''}`
 
 /** The bug-report template; the version above goes into its "App version" field. */
-export const BUG_REPORT_URL =
-  'https://github.com/neojelll/DiaX-Tracker/issues/new?template=bug_report.md'
+export const BUG_REPORT_URL = 'https://github.com/neojelll/DiaX-Tracker/issues/new?template=bug_report.md'
