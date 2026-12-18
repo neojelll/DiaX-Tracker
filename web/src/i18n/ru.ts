@@ -160,6 +160,16 @@ export const ru = {
     updated: 'Приём пищи обновлён',
     deleted: 'Приём пищи удалён',
   },
+  calculator: {
+    title: 'Калькулятор порции',
+    hint: 'Сколько граммов продукта съесть',
+    per100: 'Углеводы в 100 г, г',
+    want: (unit: string) => `Хочу съесть, ${unit}`,
+    over100: 'В 100 г продукта не бывает больше 100 г углеводов',
+    result: 'Нужно продукта',
+    exact: (v: string) => `точно: ${v}`,
+    equivalent: (v: string) => `≈ ${v}`,
+  },
   backupReminder: {
     never: 'Архив ещё не сохранялся',
     days: (n: number) => `Архив не сохранялся ${n} дн.`,
@@ -244,6 +254,9 @@ export const ru = {
     nightscoutErrorNetwork: 'Не удалось связаться с сайтом',
     nightscoutErrorEmpty: 'На сайте пока нет данных сенсора',
     nightscoutErrorBadData: 'Сайт ответил что-то не то — это точно Nightscout?',
+    copyVersion: 'Скопировать версию',
+    versionCopied: 'Скопировано',
+    reportBug: 'Сообщить об ошибке',
     kit: 'Компоненты (dev)',
   },
 }

@@ -51,6 +51,8 @@ export const ICON_PATHS = {
   trend: 'M3.5 17.5 9 11l3.5 3.5L20.5 6M15.5 6h5v5',
   activity:
     'M22 12h-2.5a2 2 0 0 0-1.9 1.4l-2.4 8.4a.25.25 0 0 1-.47 0L9.2 2.2a.25.25 0 0 0-.47 0l-2.3 7.4A2 2 0 0 1 4.5 12H2',
+  calculator:
+    'M6 2.5h12a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM8 6.5h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01',
 } as const
 
 export type IconName = keyof typeof ICON_PATHS
